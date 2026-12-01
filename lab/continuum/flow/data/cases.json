@@ -1,6 +1,6 @@
 {
  "schema": "continuum-lab-flow-cases/1",
- "release": "2026.12.2",
+ "release": "2026.12.4",
  "extracted": "2026-11-10",
  "extraction": {
   "method": "Values were taken from the published figures (300 ppi images in the article PDF). Axes were calibrated by a straight-line fit to the detected tick marks; a marker centre is the centroid of its colour-segmented blob (for a triangle, the centre of its bounding box, where the plotting program places the value), or, for a marker partly hidden by another, the centre implied by its visible edge and the marker size; a curve is a least-squares parabola through column-wise centroids.",

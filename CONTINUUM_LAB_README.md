@@ -33,7 +33,7 @@ and an accuracy requirement written down for a stated use before the comparison.
   with one evidence badge; a case or pressure selector appears only when there is a choice.
 - **Three views, one state.** A tab list switches between "Velocity profile", "Boundary sensitivity" and "Flow rate &
   evidence". The plot, the cutaway, the four results and every control are shared. "Velocity profile" switches the
-  boundary comparison off; "Boundary sensitivity" switches it on and tabulates both conventions; "Flow rate & evidence"
+  boundary comparison off; "Boundary sensitivity" switches it on and tabulates both conventions, with an explanation that follows the selected model (with the slip-velocity form the radius and the slip velocity change, with the classical model only the radius; since release 2026.12.3); "Flow rate & evidence"
   keeps the current settings and lists the flow rates, both differences with their definitions and sources, and what
   has been checked.
 - **Model** (`lab/continuum/flow/core.js`, pure functions, SI units): classical Hagen–Poiseuille flow (source Eqs. 1–2)
@@ -79,7 +79,7 @@ lab/continuum/water.html             notice: the membrane-flow experiment was re
 tools/continuum/flow/TOLERANCES.md   criteria and the record of runs
 tools/continuum/flow/t_flow.js       P1–P11, PR1–PR6 and the reported agreement (Node)
 tools/continuum/flow/reference_flow.py   independent implementation for P9 (force balance and quadrature; SciPy)
-tools/continuum/flow/browser_flow.js PB1–PB14 (Chromium through Playwright)
+tools/continuum/flow/browser_flow.js PB1–PB15 (Chromium through Playwright)
 tools/continuum/flow/make_flow_validation.js   writes validation.json from the records
 tools/continuum/flow/preview.html    draws the home-page card image (assets/figures/flow-comparison-preview.png);
                                      tools/continuum/flow/make_preview.js renders it
@@ -94,7 +94,7 @@ tools/continuum/results/             t_flow, flow_python and browser_flow record
 ```
 node tools/continuum/flow/t_flow.js                      # P1-P11, PR1-PR6 (runs reference_flow.py; needs Python 3 with SciPy)
 python3 -m http.server 8765 &                            # from the repository root, then:
-node tools/continuum/flow/browser_flow.js                # PB1-PB14 (needs Playwright + Chromium)
+node tools/continuum/flow/browser_flow.js                # PB1-PB15 (needs Playwright + Chromium)
 node tools/continuum/flow/make_flow_validation.js        # rewrite the page's check records
 python3 tools/continuum/make_qa_report.py --readme       # QA report and the results block below
 ```
@@ -105,9 +105,9 @@ the footer.
 <!-- BEGIN:results (written by tools/continuum/make_qa_report.py --readme) -->
 ## Results of this release (generated)
 
-31 PASS, 0 FAIL, 0 NOT_RUN of 31 acceptance checks for the public Continuum Lab; every number and verdict is in `tools/continuum/QA_REPORT.md` and `tools/continuum/results/`.
+32 PASS, 0 FAIL, 0 NOT_RUN of 32 acceptance checks for the public Continuum Lab; every number and verdict is in `tools/continuum/QA_REPORT.md` and `tools/continuum/results/`.
 
-- Numerical verification P1–P11 11 of 11 PASS, source-curve reproduction PR1–PR6 6 of 6 PASS, browser PB1–PB14 14 of 14 PASS. Reported without a pass or fail: flow rate of the default combination +16.0 ± 4.2 % from the published molecular dynamics (extraction uncertainty), profile rms 32.5 %. Independent physical validation: not established.
+- Numerical verification P1–P11 11 of 11 PASS, source-curve reproduction PR1–PR6 6 of 6 PASS, browser PB1–PB15 15 of 15 PASS. Reported without a pass or fail: flow rate of the default combination +16.0 ± 4.2 % from the published molecular dynamics (extraction uncertainty), profile rms 32.5 %. Independent physical validation: not established.
 - Retired, in the development archive: Ion transport through one nanotube pore (`lab/continuum/`), I1–I19, IB1–IB13: 32 of 32 PASS.
 - Retired, in the development archive: Water flow through a nanotube membrane (`lab/continuum/water.html`), N1–N9, S1–S15, D1–D3, F1–F4, B1–B16, R1, A1–A5: 50 of 53 PASS; **F2, F3 and F4 FAIL** (comparisons with OpenFOAM), kept as failures.
 <!-- END:results -->

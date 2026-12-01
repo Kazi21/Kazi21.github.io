@@ -1,7 +1,7 @@
 {
  "suite": "flow benchmark: numerical verification and source-curve reproduction",
- "date": "2026-11-16T11:58:04.492Z",
- "environment": "Node v22.22.0 on linux; Python 3.13.16, SciPy 1.18.1; case file of release 2026.12.2",
+ "date": "2026-11-23T03:47:26.212Z",
+ "environment": "Node v22.23.5 on linux; Python 3.13.18, SciPy 1.18.1; case file of release 2026.12.4",
  "case": "pccp2024-water-cnt2020",
  "items": [
   {
@@ -56,7 +56,7 @@
    "id": "P9",
    "name": "Independent implementation",
    "verdict": "PASS",
-   "detail": "48 combinations (2 lengths × 2 families × 2 boundaries × 3 viscosities × with and without end resistance) compared with reference_flow.py (force balance and quadrature; Python 3.13.16, SciPy 1.18.1): largest relative difference 1.19e-15 at alt|classical|D|green_kubo|ends (limit 1e-9)"
+   "detail": "48 combinations (2 lengths × 2 families × 2 boundaries × 3 viscosities × with and without end resistance) compared with reference_flow.py (force balance and quadrature; Python 3.13.18, SciPy 1.18.1): largest relative difference 1.19e-15 at alt|classical|D|green_kubo|ends (limit 1e-9)"
   },
   {
    "id": "P10",

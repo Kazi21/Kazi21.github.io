@@ -1,12 +1,12 @@
 {
  "schema": "continuum-lab-flow-validation/1",
- "release": "2026.12.2",
+ "release": "2026.12.4",
  "case": "pccp2024-water-cnt2020",
  "criteria": "tools/continuum/flow/TOLERANCES.md",
  "numerical": {
   "command": "node tools/continuum/flow/t_flow.js",
-  "date": "2026-11-16",
-  "environment": "Node v22.22.0 on linux; Python 3.13.16, SciPy 1.18.1; case file of release 2026.12.2",
+  "date": "2026-11-23",
+  "environment": "Node v22.23.5 on linux; Python 3.13.18, SciPy 1.18.1; case file of release 2026.12.4",
   "counts": {
    "PASS": 11,
    "FAIL": 0
@@ -64,7 +64,7 @@
     "id": "P9",
     "name": "Independent implementation",
     "verdict": "PASS",
-    "detail": "48 combinations (2 lengths × 2 families × 2 boundaries × 3 viscosities × with and without end resistance) compared with reference_flow.py (force balance and quadrature; Python 3.13.16, SciPy 1.18.1): largest relative difference 1.19e-15 at alt|classical|D|green_kubo|ends (limit 1e-9)"
+    "detail": "48 combinations (2 lengths × 2 families × 2 boundaries × 3 viscosities × with and without end resistance) compared with reference_flow.py (force balance and quadrature; Python 3.13.18, SciPy 1.18.1): largest relative difference 1.19e-15 at alt|classical|D|green_kubo|ends (limit 1e-9)"
    },
    {
     "id": "P10",
@@ -82,7 +82,7 @@
  },
  "reproduction": {
   "command": "node tools/continuum/flow/t_flow.js",
-  "date": "2026-11-16",
+  "date": "2026-11-23",
   "counts": {
    "PASS": 6,
    "FAIL": 0
@@ -266,10 +266,10 @@
  },
  "browser": {
   "command": "node tools/continuum/flow/browser_flow.js",
-  "date": "2026-11-16",
-  "environment": "Chromium 141.0.7390.37 (headless shell, Playwright) on Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores); local static server; no Safari, Firefox, real phones or screen readers",
+  "date": "2026-11-23",
+  "environment": "Chromium 157.0.8103.78 (headless shell, Playwright) on Intel(R) Xeon(R) Processor @ 2.10GHz (2 cores); local static server; no Safari, Firefox, real phones or screen readers",
   "counts": {
-   "PASS": 14,
+   "PASS": 15,
    "FAIL": 0
   },
   "items": [
@@ -277,7 +277,7 @@
     "id": "PB1",
     "name": "Load",
     "verdict": "PASS",
-    "detail": "HTTP 200; page errors 0; 15 requests, outside the site: none, failed: none; footer “Simulation Lab, The Continuum Lab. Website version 2026.12.2.”"
+    "detail": "HTTP 200; page errors 0; 15 requests, outside the site: none, failed: none; footer “Simulation Lab, The Continuum Lab. Website version 2026.12.4.”"
    },
    {
     "id": "PB2",
@@ -349,13 +349,19 @@
     "id": "PB13",
     "name": "Three views of one case",
     "verdict": "PASS",
-    "detail": "tab list 1 with tabs 1/1/1; on load selected tab-profile, shown profile, comparison false; “Boundary sensitivity” (click): shown boundary, comparison true, table D R 1.356 nm, u_s 3.89 ± 0.15 m/s, Q 0.0269 pL/s; Dp R 0.962 nm, u_s 4.04 ± 0.15 m/s, Q 0.0129 pL/s (expected D 1.356 nm, 3.89 ± 0.15 m/s, 0.0269 pL/s; D′ 0.962 nm, 4.04 ± 0.15 m/s, 0.0129 pL/s), same MD flow rate in both rows true; ArrowRight: selected tab-evidence, focus tab-evidence, evidence table Q “0.0269 ± 0.00094 pL/s”, MD “0.0232 ± 0.0002 pL/s”, difference “+16.0 ± 4.2 %” (expected “+16.0 ± 4.2 %”), rms “32.5 %”; checks “11 of 11 pass”, “6 of 6 pass”, “14 of 14 pass”, independent validation “not established”; “Velocity profile”: comparison false; classical kept across views true (shown “0.00444 ± 0.00037 pL/s”); page errors 0"
+    "detail": "tab list 1 with tabs 1/1/1; on load selected tab-profile, shown profile, comparison false; “Boundary sensitivity” (click): shown boundary, comparison true, table D R 1.356 nm, u_s 3.89 ± 0.15 m/s, Q 0.0269 pL/s; Dp R 0.962 nm, u_s 4.04 ± 0.15 m/s, Q 0.0129 pL/s (expected D 1.356 nm, 3.89 ± 0.15 m/s, 0.0269 pL/s; D′ 0.962 nm, 4.04 ± 0.15 m/s, 0.0129 pL/s), same MD flow rate in both rows true; ArrowRight: selected tab-evidence, focus tab-evidence, evidence table Q “0.0269 ± 0.00094 pL/s”, MD “0.0232 ± 0.0002 pL/s”, difference “+16.0 ± 4.2 %” (expected “+16.0 ± 4.2 %”), rms “32.5 %”; checks “11 of 11 pass”, “6 of 6 pass”, “15 of 15 pass”, independent validation “not established”; “Velocity profile”: comparison false; classical kept across views true (shown “0.00444 ± 0.00037 pL/s”); page errors 0"
    },
    {
     "id": "PB14",
     "name": "Phone hierarchy, compact case",
     "verdict": "PASS",
     "detail": "390 × 844 px: model choice ends 651 px and the plot starts 703 px below the top of the page (first screen 844 px); cutaway at 1852 px, after the plot true; 1440 × 1000 px: case lines 1 and 1 line box each, evidence badges 1 (“Published-case reconstruction”); page errors 0"
+   },
+   {
+    "id": "PB15",
+    "name": "Model-dependent boundary wording",
+    "verdict": "PASS",
+    "detail": "classical, no slip: explanation is the no-slip text; legend “Classical no-slip model at D′”; a convention's own or associated slip velocity named in the view, lead line, legend or comparison line: false; table D u_s “0 (no slip)”, Q 0.00444 pL/s; D′ u_s “0 (no slip)”, Q 0.00112 pL/s (expected Q at D 0.00444 pL/s, at D′ 0.00112 pL/s); radial ranges named true; slip-velocity form again, without reloading: explanation is the slip-velocity text; legend “Same model at D′, with the slip velocity of that convention”; radial ranges named true; page errors 0"
    }
   ]
  }

@@ -10,6 +10,16 @@ The following are **not** covered by the MIT licence and remain © Kazi Ehsanul 
 - scientific figures, diagrams and graphics in `assets/` and inline SVG describing the research programme;
 - the trajectory data in `lab/cnt/data/` (atomic positions from the author's CP2K ab initio MD runs), which are shown for viewing and are not licensed for reuse.
 
+Publisher-supplied material, not covered by the MIT licence and not licensed for reuse:
+
+- `assets/publications/pccp-2026-inside-back-cover/`: the inside-back-cover publicity sheet of *Physical Chemistry
+  Chemical Physics*, Volume 28, Issue 44 (18 November 2026), supplied by the Royal Society of Chemistry for the article
+  K. E. Karim and B. Kim, *Phys. Chem. Chem. Phys.* 28, 27507–27521 (2026), doi:10.1039/D6CP03099H. The original PDF is
+  kept unchanged beside web renderings of the complete sheet. The sheet, its layout, the PCCP masthead, the issue's
+  front-cover inset and the Royal Society of Chemistry and PCCP Owner Societies logos belong to the Royal Society of
+  Chemistry and their respective owners; the cover artwork is reproduced on the sheet by permission of the authors. See
+  the `README.md` in that folder.
+
 Third-party components keep their own licences:
 
 - KaTeX (`vendor/katex/`) — MIT, see `vendor/katex/LICENSE`.

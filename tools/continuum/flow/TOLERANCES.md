@@ -63,7 +63,7 @@ The same six comparisons with the alternative tube length of 6.0 nm are recorded
 
 | # | Check | Criterion |
 |---|---|---|
-| PB1 | Load | `lab/continuum/flow.html` returns HTTP 200; no page error; no request outside the site, and every request of the page succeeds (no HTTP status of 400 or more; from release 2026.12.2); footer and `data-version` show the release of `cases.json` (2026.12.2 from release 2026.12.2; 2026.12.1 and 2026.12 before) |
+| PB1 | Load | `lab/continuum/flow.html` returns HTTP 200; no page error; no request outside the site, and every request of the page succeeds (no HTTP status of 400 or more; from release 2026.12.2); footer and `data-version` show the release of `cases.json` (2026.12.4 from release 2026.12.4; 2026.12.3, 2026.12.2, 2026.12.1 and 2026.12 before) |
 | PB2 | Default state | The (20,20) case with the slip-velocity form at D and the interfacial viscosity is selected; flow rate, mean velocity and difference from MD in the page state equal the Node record within 1 × 10⁻¹² (relative), and the displayed text shows them to three significant figures; evidence label "Published-case reconstruction" (from release 2026.12.1; "Reconstruction" before) |
 | PB3 | Plot | Six MD points, one classical curve and one model curve are drawn; the boundary band is absent; the model values at the six MD radii in the page state equal the Node record within 1 × 10⁻¹² (relative) |
 | PB4 | Model choices | For all 12 combinations of family, boundary and viscosity selected through the page controls, flow rate and mean velocity equal the Node record within 1 × 10⁻¹² (relative) |
@@ -77,6 +77,7 @@ The same six comparisons with the alternative tube length of 6.0 nm are recorded
 | PB12 | Main links | On the home page the hero link "Compare molecular and continuum flow" and the Continuum Lab card's primary link "Open the flow comparison" each open `lab/continuum/flow.html` with the case ready; the Live Water Lab and trajectory-inspector cards come before the Continuum Lab card; the card has that one action and no "Further experiments" section (from release 2026.12.2; before: "Further experiments" closed on load, with links that opened the ion and water experiments). Added for release 2026.12.1, before its first run |
 | PB13 | Three views of one case | A tab list named "Views of this case" holds three tabs with the accessible names "Velocity profile", "Boundary sensitivity" and "Flow rate & evidence". On load the first is selected, its section is shown, the other two sections are hidden and the comparison is off. Clicking "Boundary sensitivity" switches the comparison on and shows only its section; its table gives, for the carbon-centre and the first-density-peak conventions, the effective radius (D/2 and D′/2 of the case sheet, three decimals), the slip velocity of that convention (case sheet) and the flow rate (Node record, three significant figures), and the same molecular-dynamics flow rate for both rows. ArrowRight on that tab selects "Flow rate & evidence" and moves the focus to it; its table shows the model flow rate, the MD flow rate, the flow-rate difference and the profile rms equal to the Node record to three significant figures, and its list gives the tallies of `validation.json` and names independent physical validation as not established. "Classical, no slip" chosen before a change of view is kept, and the evidence table then shows the classical flow rate of the Node record. Clicking "Velocity profile" switches the comparison off. In every view the page state equals the Node record within 1 × 10⁻¹² (relative). Added for release 2026.12.2, before its first run |
 | PB14 | Phone hierarchy, compact case | At 390 × 844 px the model choice and the top of the velocity plot lie within the first screen (the plot's top less than 844 px below the top of the page) and the plot comes before the cutaway. At 1440 × 1000 px the case information takes two lines (each of its two text lines is one line box) and the page shows exactly one evidence badge. Added for release 2026.12.2, before its first run |
+| PB15 | Model-dependent boundary wording | From release 2026.12.3. At 1440 × 1000 px on "Boundary sensitivity" (comparison on): with "Classical, no slip" selected through its accessible name, the explanation above the boundary table reads "Both boundary conventions impose zero velocity at the boundary. Changing the convention changes the effective radius; the pressure gradient, viscosity and MD reference remain unchanged.", the legend lists "Classical no-slip model at D′", and no text of that view, of the view's lead line, of the legend or of the comparison line under the plot says that a convention uses its own or its associated slip velocity; both rows of the table show "0 (no slip)" and a flow rate equal to the Node record (classical, interfacial viscosity) to three significant figures. With "Slip-velocity form" selected again, without reloading, the explanation reads as in release 2026.12.2 ("The two rows are two continuum boundary conventions … Each uses its associated slip velocity …") and the legend lists "Same model at D′, with the slip velocity of that convention". In both models the note under the table names the radial ranges of the molecular-dynamics points that enter the two rms values, r = 0.115–1.247 nm and r = 0.115–0.795 nm. No page error. |
 
 ## Record of runs
 
@@ -224,6 +225,77 @@ records are kept as `../results/t_flow.2026.12.1-run6.json` and `../results/brow
 - **Browser run 4 of 2026.12.2 (16 Nov 2026): 14 PASS** on the final files (`../results/browser_flow.json`). Every
   detail text as in runs 2 and 3; `validation.json`, written again from this record, is byte-identical to the file the
   run used. The record for the released files. Run 3 is kept as `../results/browser_flow.2026.12.2-run3.json`.
+
+## Release 2026.12.3 (17 November 2026; written before any run of this release)
+
+A wording correction decided by Ehsan after a review of the live release 2026.12.2 (commit 3c6b8bd). With "Classical,
+no slip" selected, the "Boundary sensitivity" view still said that each boundary convention uses its associated
+measured slip velocity (the explanation above the table, the view's lead line and the legend entry of the second curve),
+while the table correctly showed zero slip in both rows. These texts now follow the selected model. With the classical
+model the explanation reads "Both boundary conventions impose zero velocity at the boundary. Changing the convention
+changes the effective radius; the pressure gradient, viscosity and MD reference remain unchanged." and the legend entry
+reads "Classical no-slip model at D′" (at D when D′ is selected); with the slip-velocity form they are unchanged. The
+model section adds one sentence for the classical model. The note under the boundary table now names the radial range
+of the molecular-dynamics points that enter each rms value. The two retirement notices give the date the retirement
+went live, 17 November 2026 (before: 16 November, the build date). No calculation, default, case value, uncertainty or
+numerical criterion changes.
+
+- **Added:** PB15 (model-dependent boundary wording), in the table above.
+- **Criteria texts changed (thresholds unchanged):** PB1 names release 2026.12.3.
+- **Release check, not a criterion:** every number in `t_flow.json` must equal the records of runs 7 and 8; the page must
+  still show 0.0269 pL/s, 4.66 m/s, +16.0 % and 32.5 % on load and 0.0129 pL/s at D′, and 0.00444 and 0.00112 pL/s for
+  the classical model at D and D′. A difference would mean the correction changed a calculation.
+
+### Runs of release 2026.12.3
+
+- **Run 9 (17 Nov 2026): 17 PASS** (`../results/t_flow.json`). Every number of the record is identical to run 8; only
+  the date and the environment line differ. The correction did not change a calculation. Run 8 is kept as
+  `../results/t_flow.2026.12.2-run8.json`; browser run 4 of 2026.12.2 as `../results/browser_flow.2026.12.2-run4.json`.
+- **Browser run 1 of 2026.12.3 (17 Nov 2026): stopped by a program error before PB15.** PB1–PB14 passed with the same
+  details as browser run 4 of 2026.12.2, apart from the version and the smallest plot text (11.7 px). PB15 was placed
+  after the line that closes the browser, so it could not open a page; no verdict for PB15, and no record was written
+  (`browser_flow.json` stayed the record of 2026.12.2). The log is kept with the review records.
+- **Written before browser run 2.** The browser now closes after PB15. Program order only; no criterion changed.
+- **Browser run 2 of 2026.12.3 (17 Nov 2026): 15 PASS** (PB1–PB15; `../results/browser_flow.2026.12.3-run2.json`).
+  PB15: with "Classical, no slip" the explanation is the no-slip text, the legend lists "Classical no-slip model at D′",
+  no text of the view, lead line, legend or comparison line names a convention's own or associated slip velocity, and
+  both rows show "0 (no slip)" with Q = 0.00444 and 0.00112 pL/s, as the Node record; with "Slip-velocity form" again
+  the explanation and the legend are those of release 2026.12.2; both radial ranges are named in both models.
+- **Between browser runs 2 and 3** only the page's check records changed (`validation.json`, now with the PB1–PB15
+  record and run 9). No criterion changed.
+- **Browser run 3 of 2026.12.3 (17 Nov 2026): 15 PASS** (`../results/browser_flow.2026.12.3-run3.json`). Every detail
+  text as in run 2 except PB13, whose evidence list now shows the browser tally of the new records ("15 of 15 pass"
+  instead of "14 of 14 pass"); `validation.json` written from this record differs from the file the run used in that
+  one text.
+- **Between browser runs 3 and 4** only `validation.json` changed (the PB13 text above). No criterion changed.
+- **Browser run 4 of 2026.12.3 (17 Nov 2026): 15 PASS** on the final files (`../results/browser_flow.json`). Every
+  detail text as in run 3; `validation.json`, written again from this record, is byte-identical to the file the run
+  used. The record for the released files.
+## Release 2026.12.4 (23 November 2026; written before any run of this release)
+
+A publication release decided by Ehsan: the home page features the PCCP inside-back-cover selection of the 2026 graphene-
+slit article and gives that article as published. Release 2026.12.3 was never uploaded, so 2026.12.4 carries its wording
+correction to the live site as well (base: live release 2026.12.2, commit 3c6b8bd). Nothing in the Continuum Lab changes
+except the release label: no calculation, default, case value, uncertainty, text or criterion changes.
+
+- **Criteria texts changed (thresholds unchanged):** PB1 names release 2026.12.4.
+- **Release check, not a criterion:** every number in `t_flow.json` must equal the record of run 9, and PB1–PB15 must pass
+  with the details of browser run 4 of 2026.12.3 apart from the release label.
+
+### Runs of release 2026.12.4
+
+- **Run 10 (23 Nov 2026): 17 PASS** (`../results/t_flow.json`). Every number of the record is identical to run 9; only
+  the date and the environment line differ (Node v22.23.5, Python 3.13.18, case file of release 2026.12.4; the Python
+  version also appears in the detail of P9). Run 9 is kept as `../results/t_flow.2026.12.3-run9.json`; browser run 4 of
+  2026.12.3 as `../results/browser_flow.2026.12.3-run4.json`.
+- **Browser run 1 of 2026.12.4 (23 Nov 2026): 15 PASS** (`../results/browser_flow.2026.12.4-run1.json`). Every detail
+  text as in browser run 4 of 2026.12.3 apart from the release label in PB1; the browser is Chromium 157.0.8103.78
+  (headless shell) instead of 141.0.7390.37.
+- **Between browser runs 1 and 2** only `validation.json` changed (written from run 10 and browser run 1: release label,
+  dates, environment lines and the PB1 text). No criterion changed.
+- **Browser run 2 of 2026.12.4 (23 Nov 2026): 15 PASS** on the final files (`../results/browser_flow.json`). Every
+  detail text as in run 1 (only the timing data of PB8 differ, 0.617 s and 0.600 s of clock advance); `validation.json`,
+  written again from this record, is byte-identical to the file the run used. The record for the released files.
 
 ## Records
 

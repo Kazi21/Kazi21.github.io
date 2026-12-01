@@ -1,7 +1,7 @@
 {
  "program": "reference_flow.py",
  "method": "force balance and numerical quadrature (scipy.integrate.quad)",
- "environment": "Python 3.13.16, SciPy 1.18.1",
+ "environment": "Python 3.13.18, SciPy 1.18.1",
  "cases": {
   "pccp2024-water-cnt2020": {
    "default|classical|D|interfacial|no_ends": {

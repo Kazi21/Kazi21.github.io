@@ -17,8 +17,13 @@
   var LEAD = {
     profile: 'Classical no-slip and slip-velocity profiles against six published molecular-dynamics points.',
     boundary: 'Both continuum boundary conventions, each with its own slip velocity, against the same molecular-dynamics reference; values for both under the results.',
+    boundary_classical: 'Both continuum boundary conventions with zero velocity at the boundary, against the same molecular-dynamics reference; values for both under the results.',
     evidence: 'Flow rates, both differences with their definitions and sources, and what has been checked: under the results.' };
   var BSHORT = { D: 'D', Dp: 'D′' };
+  // explanation above the boundary table; it depends on the selected model (release 2026.12.3)
+  var BND_LEAD = {
+    slip_velocity: 'The two rows are two continuum boundary conventions for the same molecular system. Each uses its associated slip velocity, measured at that position in the same driven molecular-dynamics run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference stays the same.',
+    classical: 'Both boundary conventions impose zero velocity at the boundary. Changing the convention changes the effective radius; the pressure gradient, viscosity and MD reference remain unchanged.' };
   var VIS = { interfacial: 'interfacial viscosity', green_kubo: 'Green–Kubo viscosity', experimental: 'experimental viscosity' };
   var DEFAULT = { family: 'slip_velocity', boundary: 'D', viscosity: 'interfacial' };
   var NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
@@ -272,7 +277,8 @@
     if (!same) items.push('<li><span class="fb-key fb-key-classical" aria-hidden="true"></span>Classical, no slip (Eqs. 1–2)</li>');
     items.push('<li><span class="fb-key fb-key-md" aria-hidden="true"></span>Molecular dynamics, Fig. 6a of the source (read from the figure, ±' + S.cs.md.profile.u_u_m_s + ' m/s)</li>');
     if (S.compare && S.out.other) {
-      items.push('<li><span class="fb-key fb-key-other" aria-hidden="true"></span>Same model at ' + esc(BSHORT[S.out.otherBoundary]) + ', with the slip velocity of that convention</li>');
+      items.push('<li><span class="fb-key fb-key-other" aria-hidden="true"></span>' + (S.choice.family === 'classical' ? 'Classical no-slip model at ' + esc(BSHORT[S.out.otherBoundary]) :
+        'Same model at ' + esc(BSHORT[S.out.otherBoundary]) + ', with the slip velocity of that convention') + '</li>');
       items.push('<li><span class="fb-key fb-key-band" aria-hidden="true"></span>Boundary-convention sensitivity (not an uncertainty or a confidence interval)</li>');
     }
     items.push('<li class="fb-legend-hint" id="fb-plot-help">Point at the plot, or focus it and press the arrow keys, to read values.</li>');
@@ -529,9 +535,16 @@
     var par = PI * Math.pow(R, 4) * r.gradient_Pa_m / (8 * r.mu_Pa_s), slip = PI * R * R * r.wall_velocity_m_s;
     return { bd: bd, r: r, cp: cp, par: par, slip: slip, sumOk: Math.abs(par + slip - r.Q_m3_s) <= 1e-12 * Math.abs(r.Q_m3_s) };
   }
+  // radii of the molecular-dynamics points that enter the profile difference at one boundary (those inside R)
+  function radialRange(x) {
+    var rs = S.cs.md.profile.r_nm.filter(function (r) { return r * 1e-9 < x.r.R_m; });
+    return rs.length ? '<i>r</i> = ' + rs[0] + '–' + rs[rs.length - 1] + ' nm' : 'no points';
+  }
+  function viewLead(name) { return name === 'boundary' && S.choice.family === 'classical' ? LEAD.boundary_classical : LEAD[name]; }
   function renderBoundaryView() {
     var cs = S.cs, md = cs.md, rows = [boundaryRow('D'), boundaryRow('Dp')], slipForm = S.choice.family === 'slip_velocity', h = '';
     var v = cs.viscosity_mPa_s[S.choice.viscosity], total = md.profile.r_nm.length;
+    $('fb-bnd-lead').textContent = BND_LEAD[S.choice.family];
     $('fb-bnd-cap').innerHTML = esc(FAMILY_CAP[S.choice.family]) + ' with the ' + esc(VIS[S.choice.viscosity]) + ' (' + f3(v.value) + ' mPa·s); <i>G</i> = Δ<i>P</i>/<i>L</i> = ' +
       f3(F.units.Pa_per_m_to_MPa_per_nm(rows[0].r.gradient_Pa_m)) + ' MPa/nm in both rows; molecular-dynamics flow rate ' + esc(given(md.flow_pL_s, 'pL/s')) + ' in both rows.';
     h += '<thead><tr><th scope="col">Boundary convention</th><th scope="col">Effective radius <i>R</i></th><th scope="col">Slip velocity <i>u</i><sub>s</sub></th><th scope="col">Parabolic part π<i>R</i>⁴<i>G</i>/8<i>μ</i></th>' +
@@ -548,7 +561,8 @@
     var a = rows[0], b = rows[1], area = Math.pow(b.r.R_m / a.r.R_m, 2);
     $('fb-bnd-note').innerHTML = 'From the carbon-centre to the first-density-peak convention the flow area π<i>R</i>² changes by a factor ' + f3(area) +
       (slipForm ? ' and the slip velocity by a factor ' + f3(b.r.wall_velocity_m_s / a.r.wall_velocity_m_s) : '') + '; the flow rate changes by ' + pct(b.r.Q_m3_s / a.r.Q_m3_s - 1) + '. ' +
-      'At the first-density-peak convention only the ' + b.cp.points_compared + ' molecular-dynamics points inside <i>R</i> enter the profile difference. The shaded band on the plot is this sensitivity to the boundary convention, not an uncertainty or a confidence interval; neither convention is asserted to be the correct one.' +
+      'At the first-density-peak convention only the ' + b.cp.points_compared + ' molecular-dynamics points inside <i>R</i> enter the profile difference, so the two rms values cover different radial ranges: ' +
+      radialRange(a) + ' at the carbon-centre convention and ' + radialRange(b) + ' at the first-density-peak convention. The shaded band on the plot is this sensitivity to the boundary convention, not an uncertainty or a confidence interval; neither convention is asserted to be the correct one.' +
       (S.ends ? ' The table is computed without the entrance-resistance sensitivity.' : '');
   }
   function evRow(k, v, d) { return '<tr><th scope="row">' + k + '</th><td>' + v + '</td><td>' + d + '</td></tr>'; }
@@ -575,7 +589,7 @@
       '<li><b>This page in a browser</b>: ' + (V.browser ? '<span data-q="web">' + tally(V.browser.counts) + '</span>' : 'not yet recorded') + '.</li>' +
       '<li><b>Independent physical validation</b>: <span data-q="indep">not established</span>. It needs boundary inputs obtained independently of the driven run and an accuracy requirement written down before the comparison.</li>';
   }
-  function renderViews() { renderProfileNote(); renderBoundaryView(); renderEvidenceView(); }
+  function renderViews() { $('fb-view-lead').textContent = viewLead(S.view); renderProfileNote(); renderBoundaryView(); renderEvidenceView(); }
   function selectView(name, opts) {
     opts = opts || {};
     if (VIEWS.indexOf(name) < 0) name = 'profile';
@@ -585,7 +599,7 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; sec.hidden = !on;
     });
     $('fb-viewpanel').setAttribute('aria-labelledby', 'tab-' + name);
-    $('fb-view-lead').textContent = LEAD[name];
+    $('fb-view-lead').textContent = viewLead(name);
     if (opts.preset) {                       // a view sets the one control it is about; every other setting is kept
       if (name === 'profile') S.compare = false;
       if (name === 'boundary') S.compare = true;

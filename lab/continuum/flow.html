@@ -41,7 +41,7 @@
     <p class="cl-subtitle">Molecular boundaries and nanoscale flow</p>
     <p class="cl-lede">Explore how slip, viscosity and the definition of the liquid boundary affect a continuum description of water flow in a carbon nanotube. Compare the calculated velocity profile and flow rate with molecular dynamics from my published research.</p>
 
-    <div class="cl-app fb-app" id="flow-lab" data-version="2026.12.2">
+    <div class="cl-app fb-app" id="flow-lab" data-version="2026.12.4">
       <noscript><p class="fb-noscript">This page computes the comparison in your browser and needs JavaScript. The inputs are in <a href="flow/data/cases.json">flow/data/cases.json</a> and the check records in <a href="flow/data/validation.json">flow/data/validation.json</a>.</p></noscript>
 
       <div class="fb-casebar">
@@ -121,7 +121,7 @@
 
       <section class="fb-view" id="view-boundary" aria-labelledby="view-boundary-h" data-view="boundary">
         <h2 class="fb-view-h" id="view-boundary-h">Boundary sensitivity</h2>
-        <p>The two rows are two continuum boundary conventions for the same molecular system. Each uses its associated slip velocity, measured at that position in the same driven molecular-dynamics run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference stays the same.</p>
+        <p id="fb-bnd-lead">The two rows are two continuum boundary conventions for the same molecular system. Each uses its associated slip velocity, measured at that position in the same driven molecular-dynamics run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference stays the same.</p>
         <p class="fb-cap-t" id="fb-bnd-cap">Loading the case sheet…</p>
         <div class="cl-table-wrap"><table class="cl-table" id="fb-bnd-table" aria-describedby="fb-bnd-cap"><tbody><tr><td>–</td></tr></tbody></table></div>
         <p class="cl-small" id="fb-bnd-note"></p>
@@ -218,7 +218,7 @@
         </table></div>
         <p>The slip velocity <i>u</i><sub>s</sub> is the liquid velocity at the boundary, taken from the molecular simulation. The pressure gradient is <i>G</i> = Δ<i>P</i>/<i>L</i>, with Δ<i>P</i> the difference between the bulk regions of the two reservoirs and <i>L</i> the tube length. That is the source paper’s convention; it assigns the whole pressure drop to the tube. The mean velocity is <i>Q</i>/(π<i>R</i>²).</p>
         <h3>Where the liquid ends: two boundary conventions</h3>
-        <p>The source paper uses two continuum boundary conventions for the same molecular system: the carbon-centre boundary, <i>R</i> = <i>D</i>/2 with <i>D</i> the tube diameter between carbon centres, and the first-density-peak boundary, <i>R</i> = <i>D</i>′/2 with <i>D</i>′ the diameter of the first density peak of the water. Each comes with its own slip velocity, measured at that position in the same driven run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference does not change. Neither convention is asserted here to be the correct one. The band drawn by “Compare boundary definitions” is the sensitivity to the boundary convention, not an uncertainty or a confidence interval.</p>
+        <p>The source paper uses two continuum boundary conventions for the same molecular system: the carbon-centre boundary, <i>R</i> = <i>D</i>/2 with <i>D</i> the tube diameter between carbon centres, and the first-density-peak boundary, <i>R</i> = <i>D</i>′/2 with <i>D</i>′ the diameter of the first density peak of the water. Each comes with its own slip velocity, measured at that position in the same driven run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference does not change. With the classical no-slip model both conventions impose zero velocity at the boundary, and only the effective radius changes. Neither convention is asserted here to be the correct one. The band drawn by “Compare boundary definitions” is the sensitivity to the boundary convention, not an uncertainty or a confidence interval.</p>
         <h3>Viscosity</h3>
         <p>Three values from the source paper (Fig. 8c): the interfacial viscosity from non-equilibrium molecular dynamics (local shear stress over shear rate), the Green–Kubo viscosity from equilibrium molecular dynamics, and the experimental viscosity of water. The source also plots a bulk-liquid viscosity, which lies between the last two for this tube and is not offered separately. The model uses one viscosity across the whole section.</p>
         <h3>Equivalent slip length</h3>
@@ -270,7 +270,7 @@
 </main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div><p class="version">Simulation Lab, The Continuum Lab. Website version 2026.12.2.</p></div>
+    <div><p class="version">Simulation Lab, The Continuum Lab. Website version 2026.12.4.</p></div>
     <div><p>Page code: MIT. Data: values read from the figures of the cited article.</p></div>
     <div><p>This page makes no third-party requests, sets no cookies and runs no analytics.</p></div>
   </div>

@@ -1,6 +1,6 @@
-// Browser checks PB1–PB14 for the Continuum Lab (/lab/continuum/flow.html). Criteria: tools/continuum/flow/TOLERANCES.md,
+// Browser checks PB1–PB15 for the Continuum Lab (/lab/continuum/flow.html). Criteria: tools/continuum/flow/TOLERANCES.md,
 // written before the page existed and amended before each release's first run (release 2026.12.2: PB9 and PB12 replaced,
-// PB13 and PB14 added). Numbers are compared with the Node record tools/continuum/results/t_flow.json
+// PB13 and PB14 added; release 2026.12.3: PB15 added). Numbers are compared with the Node record tools/continuum/results/t_flow.json
 // (block "expected", written by t_flow.js from lab/continuum/flow/core.js); the page state is read through
 // window.__flowLab.state().
 // Usage: node tools/continuum/flow/browser_flow.js [base URL]   (serve the repository root first; run t_flow.js first)
@@ -311,10 +311,42 @@ const text = (p, id) => p.evaluate((i) => document.getElementById(i).textContent
   rec('PB14', 'Phone hierarchy, compact case', ok14,
     `390 × 844 px: model choice ends ${ph.modelBottom} px and the plot starts ${ph.plotTop} px below the top of the page (first screen 844 px); cutaway at ${ph.cutTop} px, after the plot ${ph.cutTop > ph.plotTop}; 1440 × 1000 px: case lines ${dk.l1} and ${dk.l2} line box each, evidence badges ${dk.badges} (“${dk.label}”); page errors ${e14.length}`);
 
+  // ===================================================== PB15 model-dependent boundary wording (release 2026.12.3)
+  const c15 = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); const q15 = await c15.newPage(); const e15 = []; q15.on('pageerror', (e) => e15.push(e.message));
+  await q15.goto(URLF, { waitUntil: 'networkidle' }); await ready(q15);
+  const NOSLIP = 'Both boundary conventions impose zero velocity at the boundary. Changing the convention changes the effective radius; the pressure gradient, viscosity and MD reference remain unchanged.';
+  const SLIPTXT = 'The two rows are two continuum boundary conventions for the same molecular system. Each uses its associated slip velocity, measured at that position in the same driven molecular-dynamics run. Changing the convention therefore changes two model inputs, the effective radius and the slip velocity; the molecular-dynamics reference stays the same.';
+  const RANGES = ['r = 0.115–1.247 nm', 'r = 0.115–0.795 nm'];
+  const OWN = /(own|associated) slip velocity|slip velocity of that convention/i;
+  const read15 = () => q15.evaluate(() => {
+    const t = (sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | ');
+    return { lead: document.getElementById('fb-bnd-lead').textContent.replace(/\s+/g, ' ').trim(), viewLead: t('#fb-view-lead'),
+      legend: [...document.querySelectorAll('#fb-legend li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
+      viewText: t('#view-boundary'), compareOut: t('#fb-compare-out'), note: document.getElementById('fb-bnd-note').textContent.replace(/\s+/g, ' ').trim(),
+      rows: [...document.querySelectorAll('#fb-bnd-table tbody tr')].map((tr) => ({ bd: tr.getAttribute('data-boundary'), us: tr.querySelector('[data-q="us"]').textContent, Q: tr.querySelector('[data-q="Q"]').textContent })),
+      family: window.__flowLab.state().choice.family, compare: window.__flowLab.state().compare };
+  });
+  await q15.getByRole('tab', { name: 'Boundary sensitivity', exact: true }).click();
+  await q15.getByRole('radio', { name: 'Classical, no slip', exact: true }).check(); await q15.waitForTimeout(150);
+  const cl15 = await read15();
+  const xcD = EXP[key({ family: 'classical', boundary: 'D', viscosity: 'interfacial' }, false)], xcP = EXP[key({ family: 'classical', boundary: 'Dp', viscosity: 'interfacial' }, false)];
+  const wantCQ = { D: s3(xcD.Q_m3_s * 1e15) + ' pL/s', Dp: s3(xcP.Q_m3_s * 1e15) + ' pL/s' };
+  const clOther = cl15.legend.find((l) => /model at D′/.test(l)) || '';
+  const clOwn = [cl15.viewText, cl15.viewLead, cl15.legend.join(' | '), cl15.compareOut].some((x) => OWN.test(x));
+  const clOk = cl15.family === 'classical' && cl15.compare && cl15.lead === NOSLIP && clOther === 'Classical no-slip model at D′' && !clOwn &&
+    cl15.rows.length === 2 && cl15.rows.every((r) => r.us === '0 (no slip)' && r.Q === wantCQ[r.bd]) && RANGES.every((x) => cl15.note.includes(x));
+  await q15.getByRole('radio', { name: 'Slip-velocity form', exact: true }).check(); await q15.waitForTimeout(150);
+  const sl15 = await read15();
+  const slOther = sl15.legend.find((l) => /model at D′/.test(l)) || '';
+  const slOk = sl15.family === 'slip_velocity' && sl15.lead === SLIPTXT && slOther === 'Same model at D′, with the slip velocity of that convention' && RANGES.every((x) => sl15.note.includes(x));
+  await c15.close();
+  rec('PB15', 'Model-dependent boundary wording', clOk && slOk && e15.length === 0,
+    `classical, no slip: explanation ${cl15.lead === NOSLIP ? 'is the no-slip text' : '“' + cl15.lead + '”'}; legend “${clOther}”; a convention's own or associated slip velocity named in the view, lead line, legend or comparison line: ${clOwn}; table ${cl15.rows.map((r) => (r.bd === 'Dp' ? 'D′' : r.bd) + ' u_s “' + r.us + '”, Q ' + r.Q).join('; ')} (expected Q at D ${wantCQ.D}, at D′ ${wantCQ.Dp}); radial ranges named ${RANGES.every((x) => cl15.note.includes(x))}; slip-velocity form again, without reloading: explanation ${sl15.lead === SLIPTXT ? 'is the slip-velocity text' : '“' + sl15.lead + '”'}; legend “${slOther}”; radial ranges named ${RANGES.every((x) => sl15.note.includes(x))}; page errors ${e15.length}`);
+
   await browser.close();
-  const order = ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12', 'PB13', 'PB14'];
+  const order = ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12', 'PB13', 'PB14', 'PB15'];
   const pass = items.length === order.length && items.every((i) => i.verdict === 'PASS') && allErrors.length === 0;
-  const res = { id: 'browser_flow', name: 'Continuum Lab browser checks PB1–PB14', verdict: pass ? 'PASS' : 'FAIL', chromium: version, items, pageErrors: allErrors,
+  const res = { id: 'browser_flow', name: 'Continuum Lab browser checks PB1–PB15', verdict: pass ? 'PASS' : 'FAIL', chromium: version, items, pageErrors: allErrors,
     environment: 'Chromium ' + version + ' (headless shell, Playwright) on ' + os.cpus()[0].model + ' (' + os.cpus().length + ' cores); local static server; no Safari, Firefox, real phones or screen readers', date: new Date().toISOString() };
   fs.writeFileSync(process.env.OUT || path.join(SITE, 'tools/continuum/results/browser_flow.json'), JSON.stringify(res, null, 1) + '\n');
   console.log('verdict', res.verdict, allErrors.length ? 'page errors: ' + allErrors.join(' | ') : '');
