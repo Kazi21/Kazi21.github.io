@@ -99,12 +99,29 @@
     $('fb-case-desc').textContent = cs.summary || cs.label;
     $('fb-case-src').innerHTML = ' · Source: <a href="#case">' + esc((cs.source.brief_citation || cs.source.short_citation || cs.source.citation).replace('Phys. Chem. Chem. Phys.', 'PCCP')) + '</a>';
     $('fb-evidence').textContent = cs.evidence;
-    $('fb-evidence-note').textContent = cs.evidence_short || cs.evidence_note;
+    renderEvidenceStatus();
     $('fb-lab-D').innerHTML = 'Carbon-centre boundary, <i>D</i> = ' + esc(g.D_nm.value) + ' nm';
     $('fb-lab-Dp').innerHTML = 'First-density-peak boundary, <i>D</i>′ = ' + f3(g.Dp_nm.value) + ' nm';
     ['interfacial', 'green_kubo', 'experimental'].forEach(function (k) {
       $('fb-lab-' + k).textContent = v[k].label.replace(' viscosity', '') + ', ' + f3(v[k].value) + ' mPa·s';
     });
+  }
+  // The selected classical baseline does not use the case's measured slip velocities.
+  function renderEvidenceStatus() {
+    var slip = S.choice.family === 'slip_velocity';
+    $('fb-evidence-note').textContent = slip
+      ? 'The slip-velocity form uses a boundary velocity measured in this driven MD case.'
+      : 'Classical no-slip baseline: boundary velocity is set to zero; measured slip velocities are not used.';
+    $('fb-status-note').textContent = slip
+      ? 'The selected slip-velocity form uses the boundary velocity measured in the same driven molecular-dynamics case that supplies the reference points. This is a reconstruction of that published run. Independent predictive validation is not established.'
+      : 'The selected classical model imposes zero velocity at the chosen boundary. It uses the case geometry, pressure drop and selected viscosity, but no measured slip velocity. It is a no-slip baseline compared with the same published MD run; independent predictive validation is not established.';
+  }
+  function renderInsight() {
+    var isDefault = S.cs.id === 'pccp2024-water-cnt2020' && S.choice.family === DEFAULT.family &&
+      S.choice.boundary === DEFAULT.boundary && S.choice.viscosity === DEFAULT.viscosity && !S.ends;
+    $('fb-both').textContent = isDefault
+      ? 'Measured slip brings the calculated flow rate closer to the published MD value than the no-slip baseline. The remaining parabolic curvature gives a larger mismatch in the local velocity profile. Flow rate integrates velocity with radial weighting; profile RMS compares relative differences at the sampled radii.'
+      : 'Flow rate integrates velocity with radial weighting; profile RMS compares relative differences at the sampled radii. These measures assess total throughput and local profile agreement separately.';
   }
   function driveOf(cs, id) { var i; for (i = 0; i < cs.drives.length; i++) if (cs.drives[i].id === id) return cs.drives[i]; return cs.drives[0]; }
   function renderCaseLine() {
@@ -453,7 +470,7 @@
     var cs = S.cs, g = cs.geometry, d = cs.drives[0], v = cs.viscosity_mPa_s, sv = cs.slip_velocity_m_s, md = cs.md, sc = cs.source_curves, ex = S.data.extraction, h = '';
     h += '<p><b>' + esc(cs.label) + '.</b> ' + esc(cs.source.citation) + '. <a href="https://doi.org/' + esc(cs.source.doi) + '">doi:' + esc(cs.source.doi) + '</a>. Equations used: ' + esc(cs.source.equations) + '.</p>';
     h += '<p><b>System.</b> ' + esc(cs.system) + '.</p>';
-    h += '<p><b>Evidence status: ' + esc(cs.evidence) + '.</b> ' + esc(cs.evidence_note) + '</p>';
+    h += '<p><b>Case scope: ' + esc(cs.evidence) + '.</b> The slip-velocity form uses the measured boundary velocity from this driven run; the classical baseline sets it to zero. The case sheet records the inputs for both forms.</p>';
     h += '<h3>Inputs</h3><div class="cl-table-wrap"><table class="cl-table"><thead><tr><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead><tbody>';
     h += row('Tube diameter <i>D</i>, carbon centres', esc(given(g.D_nm, 'nm')), g.D_nm.source);
     h += row('(<i>D</i> − <i>D</i>′)/<i>D</i>', esc(given(g.Dp_ratio)), g.Dp_ratio.source);
@@ -622,7 +639,7 @@
 
   // ------------------------------------------------------------------ update cycle
   function update() {
-    compute(); syncInputs(); renderCaseLine(); renderTiles(); renderParams(); renderSensitivities(); renderPlot(); renderViews(); renderAgreement(); drawCutaway();
+    compute(); syncInputs(); renderEvidenceStatus(); renderCaseLine(); renderTiles(); renderInsight(); renderParams(); renderSensitivities(); renderPlot(); renderViews(); renderAgreement(); drawCutaway();
   }
   function fail(msg) {
     $('fb-state').textContent = msg;

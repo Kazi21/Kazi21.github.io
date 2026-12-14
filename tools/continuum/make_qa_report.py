@@ -9,7 +9,7 @@ import argparse, glob, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = lambda f: (json.load(open(os.path.join(HERE, 'results', f))) if os.path.exists(os.path.join(HERE, 'results', f)) else None)
-RELEASE = '2026.12.4'
+RELEASE = '2026.12.6'
 RETIRED_IN = '2026.12.2'                 # release that retired the ion and membrane experiments
 ARCHIVE = '`continuum-development-archive-2026.12.1.zip` (kept outside the deployment) and the repository history up to commit eb698af'
 RETIRED = [  # quoted from the archived QA report of release 2026.12.1 (111 PASS, 3 FAIL, 0 NOT_RUN of 114 for all three experiments)

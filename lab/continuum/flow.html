@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="The Continuum Lab: molecular boundaries and nanoscale flow">
 <meta property="og:description" content="A continuum description of water flow in a carbon nanotube with molecular boundary inputs, compared with published molecular dynamics of the same tube.">
-<meta property="og:image" content="../../assets/icons/og-image.png">
+<meta property="og:image" content="https://kazi21.github.io/assets/icons/og-image.png?v=20261214">
 <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="stylesheet" href="../../styles/tokens.css">
@@ -105,7 +105,7 @@
         <div class="cl-tile fb-tile-diff"><p class="cl-tile-k">Flow-rate difference from molecular dynamics</p><p class="cl-tile-v" id="fb-d">–</p><p class="cl-tile-s" id="fb-d-s">&nbsp;</p></div>
         <div class="cl-tile fb-tile-diff"><p class="cl-tile-k">Velocity-profile difference from molecular dynamics (rms)</p><p class="cl-tile-v" id="fb-p">–</p><p class="cl-tile-s" id="fb-p-s">&nbsp;</p></div>
       </div>
-      <p class="fb-both" id="fb-both">Agreement in total flow does not establish agreement in the local velocity profile. The comparison tests both.</p>
+      <p class="fb-both" id="fb-both">Flow rate integrates velocity with radial weighting; profile RMS compares relative differences at the sampled radii. These measures assess total throughput and local profile agreement separately.</p>
       <p class="cl-stateline" id="fb-state" role="status" aria-live="polite"></p>
 
       <section class="fb-view" id="view-profile" aria-labelledby="view-profile-h" data-view="profile">
@@ -177,7 +177,7 @@
     <details class="disclosure" id="status">
       <summary>Status: a published-case reconstruction, not a prediction</summary>
       <div class="disclosure-body cl-doc">
-        <p>Model inputs include the slip velocity measured in the same driven molecular-dynamics case that supplies the reference points. The comparison therefore shows how well this model form, with these inputs, reconstructs that one published run. It does not test a prediction.</p>
+        <p id="fb-status-note">The slip-velocity form uses the boundary velocity measured in the same driven molecular-dynamics case that supplies the reference points; the classical baseline sets that velocity to zero. Both forms are compared with the same published run. Independent predictive validation is not established.</p>
         <p>Four kinds of statement are kept apart:</p>
         <ol>
           <li><b>Numerical verification.</b> Does the code solve the stated equations? Pass or fail.</li>
@@ -241,7 +241,7 @@
           <li>One tube, one pressure drop, one temperature, one published simulation. Nothing here says how the result changes with diameter, drive or temperature.</li>
           <li>The inputs were read from figures, not taken from the simulation files. Each carries an extraction uncertainty; the case sheet lists the items that the original numbers would settle.</li>
           <li>The model is a continuum description with one viscosity and a sharp boundary. For water in a tube of this size both are definitions with more than one reasonable choice, which is why the page offers three viscosities and two boundary conventions and asserts none of them.</li>
-          <li>The slip velocity was measured in the driven run that also supplies the reference, so the comparison cannot count as a prediction.</li>
+          <li>The slip-velocity form uses a boundary velocity measured in the driven run that also supplies the reference. The classical baseline imposes zero boundary velocity. Neither comparison establishes independent predictive validation.</li>
           <li>End resistance is not part of the source’s Eqs. 3 and 5. The sensitivity uses an assumed coefficient.</li>
           <li>The open items of the case sheet (tube length, slip velocity at the carbon-centre boundary, flow definition and others) are unresolved.</li>
           <li>The page was checked in headless Chromium only; Safari, Firefox, real phones and screen readers were not tested.</li>
@@ -270,13 +270,13 @@
 </main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div><p class="version">Simulation Lab, The Continuum Lab. Website version 2026.12.4.</p></div>
+    <div><p class="version">Simulation Lab, The Continuum Lab. Website version 2026.12.6.</p></div>
     <div><p>Page code: MIT. Data: values read from the figures of the cited article.</p></div>
     <div><p>This page makes no third-party requests, sets no cookies and runs no analytics.</p></div>
   </div>
 </footer>
 <script src="flow/core.js"></script>
-<script src="flow/app.js"></script>
+<script src="flow/app.js?v=20261214"></script>
 <script src="../../js/nav.js" defer></script>
 </body>
 </html>

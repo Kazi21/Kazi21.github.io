@@ -6,7 +6,7 @@ import json, os, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAB = os.path.join(ROOT, "lab", "cnt")
-WEBSITE_VERSION = "2026.12.4"
+WEBSITE_VERSION = "2026.12.6"
 
 man = json.load(open(os.path.join(LAB, "data", "manifest.json")))
 tubes = man["tubes"]
@@ -59,7 +59,7 @@ page = f"""<!DOCTYPE html>
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="CNT trajectory inspector — Kazi Ehsanul Karim">
 <meta property="og:description" content="Rotate, play and inspect ab initio MD of NaCl–water in four carbon nanotubes.">
-<meta property="og:image" content="../../assets/icons/og-image.png">
+<meta property="og:image" content="https://kazi21.github.io/assets/icons/og-image.png?v=20261214">
 <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="stylesheet" href="../../styles/tokens.css">

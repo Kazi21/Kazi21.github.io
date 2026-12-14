@@ -1,6 +1,6 @@
 // Browser checks PB1–PB15 for the Continuum Lab (/lab/continuum/flow.html). Criteria: tools/continuum/flow/TOLERANCES.md,
 // written before the page existed and amended before each release's first run (release 2026.12.2: PB9 and PB12 replaced,
-// PB13 and PB14 added; release 2026.12.3: PB15 added). Numbers are compared with the Node record tools/continuum/results/t_flow.json
+// PB13 and PB14 added; release 2026.12.3: PB15 added; release 2026.12.6: PB1, PB10 and PB12 amended after a failing run 1). Numbers are compared with the Node record tools/continuum/results/t_flow.json
 // (block "expected", written by t_flow.js from lab/continuum/flow/core.js); the page state is read through
 // window.__flowLab.state().
 // Usage: node tools/continuum/flow/browser_flow.js [base URL]   (serve the repository root first; run t_flow.js first)
@@ -14,6 +14,7 @@ const SITE = path.resolve(__dirname, '../../..');
 const T = JSON.parse(fs.readFileSync(path.join(SITE, 'tools/continuum/results/t_flow.json'), 'utf8'));
 const CASES = JSON.parse(fs.readFileSync(path.join(SITE, 'lab/continuum/flow/data/cases.json'), 'utf8'));
 const EXP = T.expected, CASE = T.case, VERSION = CASES.release;
+const WEBSITE = JSON.parse(fs.readFileSync(path.join(SITE, 'health.json'), 'utf8')).version;  // footer (from release 2026.12.6); data-version = VERSION
 const LABEL = 'Published-case reconstruction';                     // evidence label named by PB2 (from release 2026.12.1)
 const URLF = BASE + 'lab/continuum/flow.html', URLI = BASE + 'lab/continuum/', URLW = BASE + 'lab/continuum/water.html';
 const items = [];
@@ -45,8 +46,8 @@ const text = (p, id) => p.evaluate((i) => document.getElementById(i).textContent
   const external = [...new Set(reqs.filter((u) => !u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:')))];
   const footer = await p.evaluate(() => document.querySelector('.site-footer .version').textContent);
   const dataVersion = await p.evaluate(() => document.getElementById('flow-lab').getAttribute('data-version'));
-  rec('PB1', 'Load', resp.status() === 200 && allErrors.length === 0 && external.length === 0 && failed.length === 0 && footer.includes('Website version ' + VERSION + '.') && dataVersion === VERSION,
-    `HTTP ${resp.status()}; page errors ${allErrors.length}; ${reqs.length} requests, outside the site: ${external.length ? external.join(', ') : 'none'}, failed: ${failed.length ? failed.join(', ') : 'none'}; footer “${footer.trim()}”`);
+  rec('PB1', 'Load', resp.status() === 200 && allErrors.length === 0 && external.length === 0 && failed.length === 0 && footer.includes('Website version ' + WEBSITE + '.') && dataVersion === VERSION,
+    `HTTP ${resp.status()}; page errors ${allErrors.length}; ${reqs.length} requests, outside the site: ${external.length ? external.join(', ') : 'none'}, failed: ${failed.length ? failed.join(', ') : 'none'}; footer “${footer.trim()}” (website version ${WEBSITE}); data-version ${dataVersion} (release of cases.json ${VERSION})`);
 
   // ===================================================== PB2 default state
   const s0 = await state(p), x0 = EXP[key(DEFAULT, false)];
@@ -211,9 +212,21 @@ const text = (p, id) => p.evaluate((i) => document.getElementById(i).textContent
     })));
     await c.close();
   }
-  const ok10 = read10.every((r) => r.d === wantDiff && r.p === wantRms && r.separate && r.below && r.sentence.startsWith('Agreement in total flow does not establish agreement in the local velocity profile.') &&
-    r.minText >= 12 && r.plotMin >= 10 && r.clipped.length === 0);
-  rec('PB10', 'Both error measures', ok10, read10.map((r) => `${r.w} px: flow-rate difference “${r.d}” and velocity-profile difference “${r.p}” (Node record ${wantDiff} and ${wantRms}), separate entries ${r.separate}, sentence directly below ${r.below}, smallest result or label text ${r.minText.toFixed(1)} px, smallest plot text ${r.plotMin.toFixed(1)} px, clipped: ${r.clipped.length ? r.clipped.join(', ') : 'none'}`).join('; '));
+  // release 2026.12.6: the sentence's two comparisons must hold in the Node record, and the default-state sentence must not
+  // be shown for the classical model
+  const S_DEF = 'Measured slip brings the calculated flow rate closer to the published MD value than the no-slip baseline.';
+  const S_MEAS = 'Flow rate integrates velocity with radial weighting; profile RMS compares relative differences at the sampled radii.';
+  const xc10 = EXP[key({ family: 'classical', boundary: 'D', viscosity: 'interfacial' }, false)];
+  const closer = Math.abs(xp.Q_rel) < Math.abs(xc10.Q_rel), larger = xp.profile_rms_rel > Math.abs(xp.Q_rel);
+  const c10 = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); const q10 = await c10.newPage(); q10.on('pageerror', (e) => allErrors.push('PB10 classical: ' + e.message));
+  await q10.goto(URLF, { waitUntil: 'networkidle' }); await ready(q10);
+  await q10.getByRole('radio', { name: 'Classical, no slip', exact: true }).check(); await q10.waitForTimeout(150);
+  const cla10 = await q10.evaluate(() => ({ family: window.__flowLab.state().choice.family, sentence: document.getElementById('fb-both').textContent }));
+  await c10.close();
+  const claOk = cla10.family === 'classical' && cla10.sentence.startsWith('Flow rate integrates velocity with radial weighting;') && !cla10.sentence.includes('Measured slip');
+  const ok10 = read10.every((r) => r.d === wantDiff && r.p === wantRms && r.separate && r.below && r.sentence.startsWith(S_DEF) && r.sentence.includes(S_MEAS) &&
+    r.minText >= 12 && r.plotMin >= 10 && r.clipped.length === 0) && closer && larger && claOk;
+  rec('PB10', 'Both error measures', ok10, read10.map((r) => `${r.w} px: flow-rate difference “${r.d}” and velocity-profile difference “${r.p}” (Node record ${wantDiff} and ${wantRms}), separate entries ${r.separate}, sentence directly below ${r.below}, smallest result or label text ${r.minText.toFixed(1)} px, smallest plot text ${r.plotMin.toFixed(1)} px, clipped: ${r.clipped.length ? r.clipped.join(', ') : 'none'}, sentence “${r.sentence.slice(0, 60)}…” (default-state opening ${r.sentence.startsWith(S_DEF)}, both measures defined ${r.sentence.includes(S_MEAS)})`).join('; ') + `; Node record: |difference| ${s3(100 * Math.abs(xp.Q_rel))} % (default) < ${s3(100 * Math.abs(xc10.Q_rel))} % (classical at D) ${closer}, profile rms ${s3(100 * xp.profile_rms_rel)} % > ${s3(100 * Math.abs(xp.Q_rel))} % ${larger}; 1440 px with “Classical, no slip”: model ${cla10.family}, sentence “${cla10.sentence.slice(0, 60)}…”, without “Measured slip” ${!cla10.sentence.includes('Measured slip')}`);
 
   // ===================================================== PB11 controls beside the plot, accessible names, case description
   const c11 = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); const q11 = await c11.newPage(); q11.on('pageerror', (e) => allErrors.push('PB11: ' + e.message));
@@ -238,8 +251,13 @@ const text = (p, id) => p.evaluate((i) => document.getElementById(i).textContent
   const URLH = BASE + 'index.html';
   const c12 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const q12 = await c12.newPage(); const e12 = []; q12.on('pageerror', (e) => e12.push(e.message));
   await q12.goto(URLH, { waitUntil: 'networkidle' });
-  const hero = q12.locator('.hero-actions a', { hasText: 'Compare molecular and continuum flow' }); const nHero = await hero.count();
-  await hero.first().click(); await q12.waitForLoadState('networkidle'); await ready(q12); const heroLands = q12.url() === URLF;
+  // release 2026.12.6: the hero's one link to the Continuum Lab is in "At a glance" (before: the button "Compare molecular and continuum flow")
+  const heroLinks = await q12.evaluate(() => [...document.querySelectorAll('.hero a[href]')].filter((a) => a.getAttribute('href') === 'lab/continuum/flow.html')
+    .map((a) => ({ text: a.textContent.trim(), glance: !!a.closest('aside.facts[aria-label="At a glance"]') })));
+  const HERO_TEXT = 'How does wall slip change water flow?';
+  const nHero = heroLinks.length, heroOk = nHero === 1 && heroLinks[0].text === HERO_TEXT && heroLinks[0].glance;
+  let heroLands = false;
+  if (heroOk) { await q12.locator('.hero aside.facts a[href="lab/continuum/flow.html"]').click(); await q12.waitForLoadState('networkidle'); await ready(q12); heroLands = q12.url() === URLF; }
   await q12.goto(URLH, { waitUntil: 'networkidle' });
   const order12 = await q12.evaluate(() => { const cards = [...document.querySelectorAll('#lab .lab-card')];
     return { water: cards.findIndex((c) => c.querySelector('a[href="lab/water/"]')), cnt: cards.findIndex((c) => c.querySelector('a[href="lab/cnt/"]')), cont: cards.findIndex((c) => c.classList.contains('lab-card-feature')) }; });
@@ -248,8 +266,8 @@ const text = (p, id) => p.evaluate((i) => document.getElementById(i).textContent
   await prim.click(); await q12.waitForLoadState('networkidle'); await ready(q12); const primLands = q12.url() === URLF;
   await c12.close();
   const before12 = order12.water >= 0 && order12.cnt >= 0 && order12.cont > order12.water && order12.cont > order12.cnt;
-  rec('PB12', 'Main links', nHero === 1 && heroLands && primText === 'Open the flow comparison' && primLands && before12 && card12.further === 0 && card12.actions === 1 && e12.length === 0,
-    `hero link “Compare molecular and continuum flow” ${nHero}, opens the Continuum Lab ${heroLands}; card's primary link “${primText}” opens it ${primLands}; card order Live Water Lab ${order12.water + 1}, inspector ${order12.cnt + 1}, Continuum Lab ${order12.cont + 1}; actions in the card ${card12.actions}, “Further experiments” sections ${card12.further}; page errors ${e12.length}`);
+  rec('PB12', 'Main links', heroOk && heroLands && primText === 'Open the flow comparison' && primLands && before12 && card12.further === 0 && card12.actions === 1 && e12.length === 0,
+    `links from the hero to the Continuum Lab ${nHero}${nHero ? ' (' + heroLinks.map((l) => '“' + l.text + '”' + (l.glance ? ' in “At a glance”' : '')).join(', ') + ')' : ''}, opens the Continuum Lab ${heroLands}; card's primary link “${primText}” opens it ${primLands}; card order Live Water Lab ${order12.water + 1}, inspector ${order12.cnt + 1}, Continuum Lab ${order12.cont + 1}; actions in the card ${card12.actions}, “Further experiments” sections ${card12.further}; page errors ${e12.length}`);
 
   // ===================================================== PB13 three views of one case (release 2026.12.2)
   const c13 = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); const q13 = await c13.newPage(); const e13 = []; q13.on('pageerror', (e) => e13.push(e.message));
